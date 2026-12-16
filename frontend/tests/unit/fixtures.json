@@ -1,0 +1,457 @@
+{
+ "start": "2026-12-16T12:00:00+00:00",
+ "satellites": [
+  {
+   "omm": {
+    "OBJECT_NAME": "ISS (ZARYA)",
+    "OBJECT_ID": "1998-067A",
+    "EPOCH": "2026-12-16T05:23:27.484224",
+    "MEAN_MOTION": 15.49891222,
+    "ECCENTRICITY": 0.0007036,
+    "INCLINATION": 51.6313,
+    "RA_OF_ASC_NODE": 119.1403,
+    "ARG_OF_PERICENTER": 134.057,
+    "MEAN_ANOMALY": 226.0999,
+    "EPHEMERIS_TYPE": 0,
+    "CLASSIFICATION_TYPE": "U",
+    "NORAD_CAT_ID": 25544,
+    "ELEMENT_SET_NO": 999,
+    "REV_AT_EPOCH": 59997,
+    "BSTAR": 9.6173365e-05,
+    "MEAN_MOTION_DOT": 5.017e-05,
+    "MEAN_MOTION_DDOT": 0.0,
+    "CATEGORY": "stations"
+   },
+   "positions": [
+    {
+     "ms": 1797422400000,
+     "latitude": 51.152038075708255,
+     "longitude": -45.19643105224649,
+     "altitudeKm": 419.1472479105791,
+     "speedKmS": 7.66818101437664
+    },
+    {
+     "ms": 1797426000000,
+     "latitude": -23.05944126467212,
+     "longitude": 177.80103964857034,
+     "altitudeKm": 428.0721091220744,
+     "speedKmS": 7.652168236674932
+    },
+    {
+     "ms": 1797444000000,
+     "latitude": 39.14866311199291,
+     "longitude": 161.00571846877247,
+     "altitudeKm": 419.64703862886324,
+     "speedKmS": 7.664878445794884
+    },
+    {
+     "ms": 1797508800000,
+     "latitude": -50.47237407651364,
+     "longitude": 134.1077716317863,
+     "altitudeKm": 438.04379187329533,
+     "speedKmS": 7.646711794981381
+    }
+   ]
+  },
+  {
+   "omm": {
+    "OBJECT_NAME": "CSS (TIANHE)",
+    "OBJECT_ID": "2021-035A",
+    "EPOCH": "2026-12-16T06:02:13.299648",
+    "MEAN_MOTION": 15.59261725,
+    "ECCENTRICITY": 0.00057488,
+    "INCLINATION": 41.4701,
+    "RA_OF_ASC_NODE": 295.5139,
+    "ARG_OF_PERICENTER": 46.0115,
+    "MEAN_ANOMALY": 314.1197,
+    "EPHEMERIS_TYPE": 0,
+    "CLASSIFICATION_TYPE": "U",
+    "NORAD_CAT_ID": 48274,
+    "ELEMENT_SET_NO": 999,
+    "REV_AT_EPOCH": 32160,
+    "BSTAR": 0.00018063198,
+    "MEAN_MOTION_DOT": 0.00014306,
+    "MEAN_MOTION_DDOT": 0.0,
+    "CATEGORY": "stations"
+   },
+   "positions": [
+    {
+     "ms": 1797422400000,
+     "latitude": -27.25588427055554,
+     "longitude": -6.565610038864362,
+     "altitudeKm": 396.6441481297326,
+     "speedKmS": 7.673003591038131
+    },
+    {
+     "ms": 1797426000000,
+     "latitude": -7.2665523924830016,
+     "longitude": -158.1856813956339,
+     "altitudeKm": 393.6895364418512,
+     "speedKmS": 7.673807995722396
+    },
+    {
+     "ms": 1797444000000,
+     "latitude": -40.57955443666781,
+     "longitude": -137.41812675794193,
+     "altitudeKm": 404.22568670195375,
+     "speedKmS": 7.667207359095705
+    },
+    {
+     "ms": 1797508800000,
+     "latitude": 1.661153493561846,
+     "longitude": -160.06966448340975,
+     "altitudeKm": 391.1599987963839,
+     "speedKmS": 7.6764309564087645
+    }
+   ]
+  },
+  {
+   "omm": {
+    "OBJECT_NAME": "GPS BIIR-5  (PRN 22)",
+    "OBJECT_ID": "2000-040A",
+    "EPOCH": "2026-12-16T00:30:24.951168",
+    "MEAN_MOTION": 2.00559472,
+    "ECCENTRICITY": 0.01131696,
+    "INCLINATION": 54.8207,
+    "RA_OF_ASC_NODE": 207.9466,
+    "ARG_OF_PERICENTER": 305.6844,
+    "MEAN_ANOMALY": 228.5516,
+    "EPHEMERIS_TYPE": 0,
+    "CLASSIFICATION_TYPE": "U",
+    "NORAD_CAT_ID": 26407,
+    "ELEMENT_SET_NO": 999,
+    "REV_AT_EPOCH": 19359,
+    "BSTAR": 0.0,
+    "MEAN_MOTION_DOT": 7.2e-07,
+    "MEAN_MOTION_DDOT": 0.0,
+    "CATEGORY": "navigation"
+   },
+   "positions": [
+    {
+     "ms": 1797422400000,
+     "latitude": 16.850297958793885,
+     "longitude": 110.47877590386359,
+     "altitudeKm": 20431.698882611974,
+     "speedKmS": 3.8380905731691675
+    },
+    {
+     "ms": 1797426000000,
+     "latitude": -7.277891908524798,
+     "longitude": 112.90762299363709,
+     "altitudeKm": 20316.964441797194,
+     "speedKmS": 3.854521238656921
+    },
+    {
+     "ms": 1797444000000,
+     "latitude": -15.30643978049856,
+     "longitude": -158.5748062272866,
+     "altitudeKm": 19940.65843951762,
+     "speedKmS": 3.909668875518793
+    },
+    {
+     "ms": 1797508800000,
+     "latitude": 15.246930962586802,
+     "longitude": 110.70174625714985,
+     "altitudeKm": 20425.583022054518,
+     "speedKmS": 3.8389340399414618
+    }
+   ]
+  },
+  {
+   "omm": {
+    "OBJECT_NAME": "TDRS 3",
+    "OBJECT_ID": "1988-091B",
+    "EPOCH": "2026-12-15T20:42:09.700128",
+    "MEAN_MOTION": 1.00277543,
+    "ECCENTRICITY": 0.0043258,
+    "INCLINATION": 12.4664,
+    "RA_OF_ASC_NODE": 339.7988,
+    "ARG_OF_PERICENTER": 354.3737,
+    "MEAN_ANOMALY": 12.0276,
+    "EPHEMERIS_TYPE": 0,
+    "CLASSIFICATION_TYPE": "U",
+    "NORAD_CAT_ID": 19548,
+    "ELEMENT_SET_NO": 999,
+    "REV_AT_EPOCH": 12721,
+    "BSTAR": 0.0,
+    "MEAN_MOTION_DOT": -2.82e-06,
+    "MEAN_MOTION_DDOT": 0.0,
+    "CATEGORY": "geo"
+   },
+   "positions": [
+    {
+     "ms": 1797422400000,
+     "latitude": -10.335085668586796,
+     "longitude": -49.93282558769953,
+     "altitudeKm": 35871.89443955167,
+     "speedKmS": 3.0684556312524323
+    },
+    {
+     "ms": 1797426000000,
+     "latitude": -11.801642593642438,
+     "longitude": -49.765772783926714,
+     "altitudeKm": 35827.78159057058,
+     "speedKmS": 3.071681633601517
+    },
+    {
+     "ms": 1797444000000,
+     "latitude": -6.850502239906576,
+     "longitude": -48.46450106058834,
+     "altitudeKm": 35624.7776094594,
+     "speedKmS": 3.0864671405344075
+    },
+    {
+     "ms": 1797508800000,
+     "latitude": -10.456598782062636,
+     "longitude": -49.911495055504936,
+     "altitudeKm": 35869.28393636572,
+     "speedKmS": 3.0686505314459565
+    }
+   ]
+  }
+ ],
+ "passes": [
+  {
+   "observer": {
+    "name": "Addis Ababa",
+    "latitude": 9.03,
+    "longitude": 38.74,
+    "height": 2.355
+   },
+   "passes": [
+    {
+     "rise": 1797423435062,
+     "peak": 1797423659199,
+     "peakElevation": 6.509716641880853,
+     "peakAzimuth": 235.60541481175648,
+     "set": 1797423884472
+    },
+    {
+     "rise": 1797459699562,
+     "peak": 1797459865748,
+     "peakElevation": 2.9309031888362806,
+     "peakAzimuth": 124.41941080666611,
+     "set": 1797460031629
+    },
+    {
+     "rise": 1797465330078,
+     "peak": 1797465655049,
+     "peakElevation": 64.9785733983174,
+     "peakAzimuth": 306.4232407745474,
+     "set": 1797465978484
+    },
+    {
+     "rise": 1797471395333,
+     "peak": 1797471470692,
+     "peakElevation": 0.5272606994219449,
+     "peakAzimuth": 313.31926409546145,
+     "set": 1797471546307
+    },
+    {
+     "rise": 1797501085849,
+     "peak": 1797501373442,
+     "peakElevation": 16.455356845351496,
+     "peakAzimuth": 51.53303517478543,
+     "set": 1797501661054
+    },
+    {
+     "rise": 1797506882883,
+     "peak": 1797507166506,
+     "peakElevation": 15.642758414308267,
+     "peakAzimuth": 235.34512884126053,
+     "set": 1797507451351
+    },
+    {
+     "rise": 1797548839313,
+     "peak": 1797549161102,
+     "peakElevation": 46.69062850074496,
+     "peakAzimuth": 125.36934587473914,
+     "set": 1797549481470
+    },
+    {
+     "rise": 1797554747054,
+     "peak": 1797554964620,
+     "peakElevation": 5.74940619887823,
+     "peakAzimuth": 310.93262141661785,
+     "set": 1797555182228
+    },
+    {
+     "rise": 1797584637402,
+     "peak": 1797584872805,
+     "peakElevation": 7.411716609498405,
+     "peakAzimuth": 49.589070307669466,
+     "set": 1797585108208
+    },
+    {
+     "rise": 1797590360561,
+     "peak": 1797590673396,
+     "peakElevation": 35.19497894743037,
+     "peakAzimuth": 234.81291995644887,
+     "set": 1797590987471
+    }
+   ]
+  },
+  {
+   "observer": {
+    "name": "Oslo",
+    "latitude": 59.91,
+    "longitude": 10.75,
+    "height": 0.0
+   },
+   "passes": [
+    {
+     "rise": 1797477475345,
+     "peak": 1797477582992,
+     "peakElevation": 1.164064193216902,
+     "peakAzimuth": 133.61318544846478,
+     "set": 1797477691028
+    },
+    {
+     "rise": 1797483045236,
+     "peak": 1797483307067,
+     "peakElevation": 10.835257487016998,
+     "peakAzimuth": 152.50282700482975,
+     "set": 1797483568903
+    },
+    {
+     "rise": 1797488762740,
+     "peak": 1797489058528,
+     "peakElevation": 19.14853545211878,
+     "peakAzimuth": 172.18166361772563,
+     "set": 1797489353670
+    },
+    {
+     "rise": 1797494526026,
+     "peak": 1797494818352,
+     "peakElevation": 17.830085295392735,
+     "peakAzimuth": 192.19816038764267,
+     "set": 1797495109438
+    },
+    {
+     "rise": 1797500319917,
+     "peak": 1797500564796,
+     "peakElevation": 8.585703687488063,
+     "peakAzimuth": 211.81347637183177,
+     "set": 1797500808952
+    },
+    {
+     "rise": 1797566584942,
+     "peak": 1797566827127,
+     "peakElevation": 8.265149625520076,
+     "peakAzimuth": 147.53575116929488,
+     "set": 1797567069293
+    },
+    {
+     "rise": 1797572281328,
+     "peak": 1797572572944,
+     "peakElevation": 17.596118449029444,
+     "peakAzimuth": 167.07863048037365,
+     "set": 1797572864158
+    },
+    {
+     "rise": 1797578036375,
+     "peak": 1797578332559,
+     "peakElevation": 19.316904056777616,
+     "peakAzimuth": 187.1284589282647,
+     "set": 1797578627880
+    },
+    {
+     "rise": 1797583820480,
+     "peak": 1797584084438,
+     "peakElevation": 11.174194918339625,
+     "peakAzimuth": 206.86770959274236,
+     "set": 1797584347426
+    },
+    {
+     "rise": 1797589689594,
+     "peak": 1797589809349,
+     "peakElevation": 1.4601371355854684,
+     "peakAzimuth": 225.81263334723786,
+     "set": 1797589928916
+    }
+   ]
+  }
+ ],
+ "sun": [
+  {
+   "observer": {
+    "name": "Addis Ababa",
+    "latitude": 9.03,
+    "longitude": 38.74,
+    "height": 2.355
+   },
+   "ms": 1797422400000,
+   "elevation": 39.359954804791236
+  },
+  {
+   "observer": {
+    "name": "Addis Ababa",
+    "latitude": 9.03,
+    "longitude": 38.74,
+    "height": 2.355
+   },
+   "ms": 1797433200000,
+   "elevation": 1.1241914761670735
+  },
+  {
+   "observer": {
+    "name": "Addis Ababa",
+    "latitude": 9.03,
+    "longitude": 38.74,
+    "height": 2.355
+   },
+   "ms": 1797454800000,
+   "elevation": -74.84762341873163
+  },
+  {
+   "observer": {
+    "name": "Addis Ababa",
+    "latitude": 9.03,
+    "longitude": 38.74,
+    "height": 2.355
+   },
+   "ms": 1797476400000,
+   "elevation": -8.33814940997443
+  },
+  {
+   "observer": {
+    "name": "Oslo",
+    "latitude": 59.91,
+    "longitude": 10.75,
+    "height": 0.0
+   },
+   "ms": 1797422400000,
+   "elevation": 6.197110362367153
+  },
+  {
+   "observer": {
+    "name": "Oslo",
+    "latitude": 59.91,
+    "longitude": 10.75,
+    "height": 0.0
+   },
+   "ms": 1797433200000,
+   "elevation": -5.2121966875384285
+  },
+  {
+   "observer": {
+    "name": "Oslo",
+    "latitude": 59.91,
+    "longitude": 10.75,
+    "height": 0.0
+   },
+   "ms": 1797454800000,
+   "elevation": -46.7207049348469
+  },
+  {
+   "observer": {
+    "name": "Oslo",
+    "latitude": 59.91,
+    "longitude": 10.75,
+    "height": 0.0
+   },
+   "ms": 1797476400000,
+   "elevation": -36.525610913795006
+  }
+ ]
+}
