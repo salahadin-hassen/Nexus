@@ -18,6 +18,8 @@ export type OmmRecord = {
   MEAN_MOTION_DOT: number;
   MEAN_MOTION_DDOT: number;
   CATEGORY: string;
+  /** On CelesTrak's list of the brightest satellites. */
+  BRIGHT: boolean;
 };
 
 export interface CategoryInfo {

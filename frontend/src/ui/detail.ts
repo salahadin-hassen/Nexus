@@ -1,10 +1,10 @@
 import { categoryColor } from "../categories";
 import { fmt1, fmt2, fmtAgo, fmtDuration, fmtIn, fmtInt, fmtLat, fmtLon } from "../format";
-import { locateMe, validLatLon } from "../observer";
 import { compass, isSunlit, lookAngle, predictPasses, type PassForecast } from "../orbit/passes";
 import type { Satellite } from "../orbit/satellite";
 import type { Observer } from "../types";
 import { byId, h } from "./dom";
+import { locationEditor } from "./location";
 
 const REGIME_LABEL = {
   LEO: "Low Earth orbit",
@@ -17,6 +17,9 @@ export interface DetailCallbacks {
   onClose(): void;
   onFollow(on: boolean): void;
   onObserverChange(o: Observer): void;
+  onFindInSky(sat: Satellite): void;
+  isWatched(norad: number): boolean;
+  onWatch(norad: number): void;
 }
 
 /** The card for the selected satellite: live state, orbit, and passes. */
@@ -25,6 +28,7 @@ export class Detail {
   private sat: Satellite | null = null;
   private live: Record<string, HTMLElement> = {};
   private followBtn!: HTMLButtonElement;
+  private watchBtn: HTMLButtonElement | null = null;
   private passList!: HTMLElement;
   private passTitle!: HTMLElement;
   private ageNote!: HTMLElement;
@@ -56,6 +60,10 @@ export class Detail {
     this.followBtn?.setAttribute("aria-pressed", String(on));
   }
 
+  syncWatch(): void {
+    if (this.sat) this.watchBtn?.setAttribute("aria-pressed", String(this.cb.isWatched(this.sat.norad)));
+  }
+
   setObserver(o: Observer, now: number): void {
     this.observer = o;
     this.forecast = null;
@@ -83,6 +91,12 @@ export class Detail {
       this.cb.onFollow(on);
     });
 
+    // Alerts are for passes you can see, so only for satellites bright enough.
+    this.watchBtn = omm.BRIGHT
+      ? h("button", { type: "button", class: "button", onclick: () => this.cb.onWatch(sat.norad) }, "Alert me")
+      : null;
+    this.syncWatch();
+
     const value = (key: string) => (this.live[key] = h("dd", {}, "–"));
 
     this.passTitle = h("h3", {}, `Passes over ${this.observer.name}`);
@@ -103,6 +117,8 @@ export class Detail {
         h(
           "div",
           { class: "detail-actions" },
+          h("button", { type: "button", class: "button", onclick: () => this.cb.onFindInSky(sat) }, "Find in the sky"),
+          this.watchBtn,
           this.followBtn,
           h("button", { type: "button", class: "button quiet", onclick: () => this.cb.onClose() }, "Close"),
         ),
@@ -128,50 +144,10 @@ export class Detail {
       h(
         "section",
         { class: "passes-section", "aria-label": "Upcoming passes" },
-        h("div", { class: "passes-head" }, this.passTitle, this.locationEditor()),
+        h("div", { class: "passes-head" }, this.passTitle, locationEditor(this.observer, (o) => this.cb.onObserverChange(o))),
         this.passList,
       ),
     );
-  }
-
-  private locationEditor(): HTMLElement {
-    const lat = h("input", { type: "number", step: "any", min: "-90", max: "90", required: true, value: String(this.observer.latitude) });
-    const lon = h("input", { type: "number", step: "any", min: "-180", max: "180", required: true, value: String(this.observer.longitude) });
-    const error = h("p", { class: "form-error", role: "alert" });
-    const form = h(
-      "form",
-      { class: "location-form", novalidate: true },
-      h("label", {}, "Latitude", lat),
-      h("label", {}, "Longitude", lon),
-      h("button", { type: "submit", class: "button" }, "Set location"),
-      h("button", { type: "button", class: "button quiet", "data-locate": "" }, "Use my location"),
-      error,
-    );
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const la = Number(lat.value);
-      const lo = Number(lon.value);
-      if (!validLatLon(la, lo)) {
-        error.textContent = "Latitude must be between −90 and 90, longitude between −180 and 180.";
-        return;
-      }
-      error.textContent = "";
-      details.open = false;
-      this.cb.onObserverChange({ name: `${fmtLat(la)}, ${fmtLon(lo)}`, latitude: la, longitude: lo, height: 0 });
-    });
-    form.querySelector("[data-locate]")!.addEventListener("click", async () => {
-      error.textContent = "Finding your location…";
-      try {
-        const o = await locateMe();
-        error.textContent = "";
-        details.open = false;
-        this.cb.onObserverChange(o);
-      } catch (err) {
-        error.textContent = (err as Error).message;
-      }
-    });
-    const details = h("details", { class: "location" }, h("summary", {}, "Change location"), form);
-    return details;
   }
 
   /** Refresh live values; called a few times a second. */
@@ -262,11 +238,11 @@ export class Detail {
             h("span", {}, `Peaks ${fmtInt(p.peakElevation)}° up in the ${compass(p.peakAzimuth)}`),
             h("span", { class: "muted" }, `${compass(p.riseAzimuth)} to ${compass(p.setAzimuth)}, ${fmtDuration(p.set - p.rise)}`),
           ),
-          p.visible && sat.facts.regime === "LEO"
+          p.visible && p.visiblePeakElevation! >= 10 && sat.facts.regime === "LEO"
             ? h(
                 "span",
                 { class: "badge", title: "The satellite is lit by the Sun while your sky is dark, which is when satellites can be seen." },
-                sat.omm.CATEGORY === "stations" ? "Visible to the eye" : "Sunlit in a dark sky",
+                `${sat.omm.BRIGHT ? "Visible to the eye" : "Sunlit in a dark sky"}, ${time.format(p.visibleFrom!)}–${time.format(p.visibleUntil!)}`,
               )
             : null,
         );

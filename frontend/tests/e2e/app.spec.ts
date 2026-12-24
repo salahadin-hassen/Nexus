@@ -18,7 +18,7 @@ test("loads the catalog and draws the globe", async ({ page }) => {
   const errors = await open(page);
   await expect(page.locator("#freshness")).toContainText(/\d+ satellites, updated/);
   await expect(page.locator("#globe canvas")).toBeVisible();
-  await expect(page.locator(".chip")).toHaveCount(3); // stations, navigation, geo in the fixture
+  await expect(page.locator(".chip")).toHaveCount(4); // stations, navigation, geo, bright in the fixture
   await expect(page.locator("#list-summary")).toHaveText(/^\d+ satellites$/);
   expect(errors).toEqual([]);
 });
@@ -71,19 +71,19 @@ test("hiding a category removes it from the list", async ({ page }) => {
 
 test("changing the observer location updates the passes", async ({ page }) => {
   await open(page, "/#25544");
-  await page.getByText("Change location").click();
-  await page.getByLabel("Latitude").fill("59.91");
-  await page.getByLabel("Longitude").fill("10.75");
-  await page.getByRole("button", { name: "Set location" }).click();
+  await page.locator("#detail").getByText("Change location").click();
+  await page.locator("#detail").getByLabel("Latitude").fill("59.91");
+  await page.locator("#detail").getByLabel("Longitude").fill("10.75");
+  await page.locator("#detail").getByRole("button", { name: "Set location" }).click();
   await expect(page.locator("#detail")).toContainText("Passes over 59.91° N, 10.75° E");
   await page.reload();
   await expect(page.locator("#status")).toBeHidden({ timeout: 30_000 });
   await expect(page.locator("#detail")).toContainText("Passes over 59.91° N, 10.75° E");
 
-  await page.getByText("Change location").click();
-  await page.getByLabel("Latitude").fill("123");
-  await page.getByRole("button", { name: "Set location" }).click();
-  await expect(page.locator(".form-error")).toContainText("between −90 and 90");
+  await page.locator("#detail").getByText("Change location").click();
+  await page.locator("#detail").getByLabel("Latitude").fill("123");
+  await page.locator("#detail").getByRole("button", { name: "Set location" }).click();
+  await expect(page.locator("#detail .form-error")).toContainText("between −90 and 90");
 });
 
 test("time controls say when the view is not live", async ({ page }) => {

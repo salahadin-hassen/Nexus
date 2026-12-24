@@ -28,6 +28,11 @@
     <button id="panel-toggle" class="panel-toggle" type="button" aria-controls="panel" aria-expanded="false">Satellites</button>
 
     <aside id="panel" class="panel" aria-label="Satellites">
+      <div class="tabs" role="tablist" aria-label="Panel">
+        <button id="tab-all" type="button" role="tab" aria-selected="true" aria-controls="pane-all">All satellites</button>
+        <button id="tab-visible" type="button" role="tab" aria-selected="false" aria-controls="pane-visible">Visible passes</button>
+      </div>
+      <div id="pane-all" class="pane" role="tabpanel" aria-labelledby="tab-all">
       <label class="search">
         <span class="visually-hidden">Search satellites</span>
         <input id="search" type="search" placeholder="Search by name or NORAD number" autocomplete="off" spellcheck="false" />
@@ -38,6 +43,8 @@
       </fieldset>
       <p id="list-summary" class="list-summary muted" aria-live="polite"></p>
       <div id="list" class="list" role="list"></div>
+      </div>
+      <div id="pane-visible" class="pane visible-pane" role="tabpanel" aria-labelledby="tab-visible" hidden></div>
       <footer class="credit">
         Made by Salahadin. Orbits from <a href="https://celestrak.org" target="_blank" rel="noopener">CelesTrak</a>.
         <a href="https://t.me/Voyager_557" target="_blank" rel="noopener">Telegram channel</a>
@@ -46,6 +53,8 @@
     </div>
 
     <section id="detail" class="detail" aria-labelledby="detail-name" hidden></section>
+
+    <dialog id="sky" class="sky"></dialog>
 
     <div id="timebar" class="timebar" role="group" aria-label="Time"></div>
 

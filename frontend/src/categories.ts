@@ -13,6 +13,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
   oneweb: "#ff9ec7",
   starlink: "#8e9dbf",
   geo: "#5ed3d1",
+  bright: "#eef2f7",
 };
 
 export function categoryColor(key: string): string {

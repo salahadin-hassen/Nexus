@@ -20,7 +20,7 @@ from typing import Any
 
 import httpx
 
-from .config import CATEGORIES, MIN_REFRESH_HOURS, Settings
+from .config import BRIGHT_GROUP, CATEGORIES, MIN_REFRESH_HOURS, Settings
 
 log = logging.getLogger("nexus.catalog")
 
@@ -211,6 +211,10 @@ class Catalog:
         if not merged:
             self.snapshot = None
             return
+        bright_group = self.groups.get(BRIGHT_GROUP)
+        bright_ids = {r["NORAD_CAT_ID"] for r in bright_group.records} if bright_group else set()
+        for norad, rec in merged.items():
+            rec["BRIGHT"] = norad in bright_ids
         counts: dict[str, int] = {}
         for rec in merged.values():
             counts[rec["CATEGORY"]] = counts.get(rec["CATEGORY"], 0) + 1

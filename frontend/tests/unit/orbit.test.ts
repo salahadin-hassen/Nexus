@@ -50,6 +50,16 @@ describe("pass prediction against Skyfield", () => {
         expect(Math.abs(p.peak - ref.peak)).toBeLessThan(5000);
         expect(Math.abs(p.peakElevation - ref.peakElevation)).toBeLessThan(0.1);
         expect(angleDiff(p.peakAzimuth, ref.peakAzimuth)).toBeLessThan(0.5);
+        // When it can be seen: our shadow edge is the middle of the penumbra,
+        // Skyfield's a point Sun, which differ by a few seconds for the ISS.
+        expect(p.visible).toBe(ref.visibleFrom !== null);
+        if (ref.visibleFrom !== null) {
+          expect(Math.abs(p.visibleFrom! - ref.visibleFrom)).toBeLessThan(8000);
+          expect(Math.abs(p.visibleUntil! - ref.visibleUntil!)).toBeLessThan(8000);
+          const inWindow = p.peak >= p.visibleFrom! && p.peak <= p.visibleUntil!;
+          if (inWindow) expect(p.visiblePeakElevation).toBeCloseTo(p.peakElevation, 6);
+          else expect(p.visiblePeakElevation!).toBeLessThan(p.peakElevation);
+        }
       });
     });
   }

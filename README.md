@@ -2,7 +2,8 @@
 
 A live 3D satellite tracker. It shows where every crewed station, navigation,
 weather, science, Earth-observation, Iridium, OneWeb, Starlink and
-geostationary satellite is right now, and when each one will pass over you.
+geostationary satellite is right now, when each one will pass over you, and
+which ones you can see with your own eyes tonight.
 
 ![Nexus showing the ISS over Africa, its ground track and footprint](docs/screenshots/v2/02-selected-iss.png)
 
@@ -21,6 +22,17 @@ geostationary satellite is right now, and when each one will pass over you.
 - **Passes over you.** For the selected satellite, the next passes above 10°
   from your location: rise and set times, peak elevation and direction, and
   whether it's lit against a dark sky (when you can see it).
+- **What you can see tonight.** The Visible passes tab lists the next passes
+  you can see with your eye (the satellite lit, your sky dark) for the
+  satellites you watch, and the other bright ones (from CelesTrak's list of
+  the brightest, many of them old rocket bodies) that get above 25° in the
+  next 24 hours.
+- **Alerts.** Press Alert me on any satellite and Nexus notifies you 5 minutes
+  before it comes into view. Notifications only fire while Nexus is open in a
+  tab, so the passes also export to a calendar file.
+- **Find it in the sky.** A sky chart shows where a pass rises, peaks and
+  sets. On a phone, Point with my phone uses the compass to tell you which
+  way to turn.
 - **Time control.** Pause, or run at 10×, 60× or 600×, then go back to now.
 - **Links to a satellite.** `/#25544` opens the ISS.
 

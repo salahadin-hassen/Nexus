@@ -31,7 +31,16 @@ CATEGORIES: tuple[Category, ...] = (
     Category("oneweb", "OneWeb", ("oneweb",)),
     Category("starlink", "Starlink", ("starlink",)),
     Category("geo", "Geostationary", ("geo",)),
+    # CelesTrak's list of the ~100 brightest satellites (many are old rocket
+    # bodies). Last, so it only files objects no other category claims; every
+    # member is also flagged BRIGHT whatever its category.
+    Category("bright", "Other bright objects", ("visual",)),
 )
+
+# Membership of this group sets the BRIGHT flag. It already holds the ISS and
+# Tiangong core modules, and not the docked craft or released cubesats that
+# share the "stations" group.
+BRIGHT_GROUP = "visual"
 
 
 def _default_data_dir() -> Path:

@@ -1,5 +1,6 @@
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "./style.css";
+import { AlertScheduler, PassService, WatchList } from "./alerts";
 import { CatalogError, fetchCatalog } from "./api";
 import { SimClock } from "./clock";
 import { fmtAgo, fmtInt } from "./format";
@@ -7,11 +8,13 @@ import { GlobeScene } from "./globe/scene";
 import { loadObserver, saveObserver } from "./observer";
 import { Fleet } from "./orbit/fleet";
 import { Satellite } from "./orbit/satellite";
-import type { Catalog, Observer } from "./types";
+import type { Catalog, Observer, OmmRecord } from "./types";
 import { Detail } from "./ui/detail";
 import { byId } from "./ui/dom";
 import { Panel } from "./ui/panel";
+import { SkyView } from "./ui/skyview";
 import { Timebar } from "./ui/timebar";
+import { displayName, VisiblePanel } from "./ui/visible";
 
 const status = byId("status");
 const statusText = byId("status-text");
@@ -87,17 +90,65 @@ async function start(): Promise<void> {
 
   let selected: number | null = null;
 
+  // Alerts and visible passes run on real time and may outlive this page's
+  // catalog by days, so they refresh their own copy of the elements.
+  let latest = new Map<number, OmmRecord>(records.map((r) => [r.NORAD_CAT_ID, r]));
+  let latestAt = Date.now();
+  const freshRecords = async (): Promise<Map<number, OmmRecord>> => {
+    if (Date.now() - latestAt > 6 * 3_600_000) {
+      try {
+        latest = new Map((await fetchCatalog()).satellites.map((r) => [r.NORAD_CAT_ID, r]));
+        latestAt = Date.now();
+      } catch {
+        // Offline: the older elements still predict passes, a little less exactly.
+      }
+    }
+    return latest;
+  };
+  const nameOf = (norad: number) => displayName(latest.get(norad)?.OBJECT_NAME ?? `NORAD ${norad}`);
+  const passes = new PassService();
+  const watch = new WatchList();
+  const alerts = new AlertScheduler(
+    passes,
+    watch,
+    async (ids) => {
+      const all = await freshRecords();
+      return ids.flatMap((id) => all.get(id) ?? []);
+    },
+    nameOf,
+    () => observer,
+  );
+  const sky = new SkyView(clock, () => observer);
+
+  function setObserver(o: Observer): void {
+    observer = o;
+    saveObserver(o);
+    scene.setObserver(o);
+    detail.setObserver(o, clock.now());
+    visible.setObserver(o);
+    alerts.invalidate();
+    scene.view({ lat: o.latitude, lon: o.longitude, distance: Math.max(2.2, scene.camera.position.length()) });
+  }
+
   const detail = new Detail(categoryLabels, observer, {
     onClose: () => select(null),
     onFollow: (on) => scene.setFollow(on),
-    onObserverChange: (o) => {
-      observer = o;
-      saveObserver(o);
-      scene.setObserver(o);
-      detail.setObserver(o, clock.now());
-      scene.view({ lat: o.latitude, lon: o.longitude, distance: Math.max(2.2, scene.camera.position.length()) });
-    },
+    onObserverChange: setObserver,
+    onFindInSky: (sat) => sky.open(sat),
+    isWatched: (norad) => watch.has(norad),
+    onWatch: (norad) => watch.toggle(norad),
   });
+
+  const visible = new VisiblePanel(observer, passes, watch, freshRecords, nameOf, {
+    onSelect: (norad) => {
+      const i = byNorad.get(norad);
+      if (i !== undefined) select(i, true);
+    },
+    onObserverChange: setObserver,
+    onPermission: () => alerts.invalidate(),
+  });
+  watch.onChange(() => detail.syncWatch());
+  alerts.start();
 
   const panel = new Panel(satellites, catalog.categories, {
     onSelect: (i) => select(i, true),
@@ -162,6 +213,7 @@ async function start(): Promise<void> {
   document.addEventListener("keydown", (e) => {
     // Escape first clears a field being typed in (the browser does that), then closes the card.
     const typing = e.target instanceof HTMLInputElement && e.target.value !== "";
+    if (byId<HTMLDialogElement>("sky").open) return; // the dialog handles its own keys
     if (e.key === "Escape" && selected !== null && !typing) select(null);
     if (e.key === "/" && !(e.target instanceof HTMLInputElement)) {
       e.preventDefault();

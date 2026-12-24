@@ -165,3 +165,26 @@ def test_catalog_endpoint_serves_gzip_and_honours_etag(settings):
     # The tag depends only on the data, so it survives a restart.
     (again,) = run_api(settings, Catalog(settings), ("GET", "/api/catalog", {"if-none-match": resp.headers["etag"]}))
     assert again.status_code == 304
+
+
+def test_bright_flag_marks_visual_members_in_any_category(settings):
+    client = fake_celestrak(
+        {
+            "stations": [ISS],
+            "weather": [sat(28654, "NOAA 18")],
+            "visual": [ISS, sat(28654, "NOAA 18"), sat(16182, "SL-16 R/B")],
+            "starlink": [sat(44713, "STARLINK-1007")],
+            "geo": [sat(40000, "COMSAT")],
+        }
+    )
+    catalog = Catalog(settings, client)
+    asyncio.run(catalog.refresh())
+    doc = json.loads(catalog.snapshot.body)
+    by_id = {s["NORAD_CAT_ID"]: (s["CATEGORY"], s["BRIGHT"]) for s in doc["satellites"]}
+    assert by_id == {
+        25544: ("stations", True),
+        28654: ("weather", True),  # keeps its category, gains the flag
+        16182: ("bright", True),  # only in the visual list
+        40000: ("geo", False),
+        44713: ("starlink", False),
+    }

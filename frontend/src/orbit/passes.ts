@@ -27,6 +27,14 @@ export interface Pass {
   setAzimuth: number;
   /** Sunlit satellite against a dark sky (Sun below −6°) at some point. */
   visible: boolean;
+  /** When it can first and last be seen (within about a second), if visible. */
+  visibleFrom: number | null;
+  visibleUntil: number | null;
+  /** Direction where it first becomes visible (not where it rises, if it leaves Earth's shadow later). */
+  visibleFromAzimuth: number | null;
+  /** Highest point while it can be seen: lower than the peak if that is in shadow or daylight. */
+  visiblePeakElevation: number | null;
+  visiblePeakAzimuth: number | null;
   /** True if the pass was already under way at the search start. */
   inProgress: boolean;
 }
@@ -157,6 +165,9 @@ function buildPass(satrec: SatRec, observer: Observer, rise: number, set: number
   const peak = goldenMax((t) => elevation(satrec, observer, t), rise, set);
   const at = (t: number) => lookAngle(satrec, observer, t)!;
   const peakLook = at(peak);
+  const span = visibleSpan(satrec, observer, rise, set);
+  // Elevation only rises before the peak and only falls after it.
+  const best = span.visibleFrom !== null ? at(Math.min(Math.max(peak, span.visibleFrom), span.visibleUntil!)) : null;
   return {
     rise,
     set,
@@ -165,18 +176,48 @@ function buildPass(satrec: SatRec, observer: Observer, rise: number, set: number
     riseAzimuth: at(rise).azimuth,
     peakAzimuth: peakLook.azimuth,
     setAzimuth: at(set).azimuth,
-    visible: visibleDuring(satrec, observer, rise, set),
+    ...span,
+    visibleFromAzimuth: span.visibleFrom !== null ? at(span.visibleFrom).azimuth : null,
+    visiblePeakElevation: best?.elevation ?? null,
+    visiblePeakAzimuth: best?.azimuth ?? null,
     inProgress,
   };
 }
 
-/** Whether, at some moment of the pass, the satellite is sunlit against a dark sky. */
-function visibleDuring(satrec: SatRec, observer: Observer, rise: number, set: number): boolean {
-  const step = Math.max(10_000, (set - rise) / 40);
-  for (let t = rise; t <= set; t += step) {
-    if (sunElevation(observer, t) < -6 && isSunlit(satrec, t)) return true;
+/**
+ * The part of a pass when the satellite is sunlit against a dark sky: it
+ * often comes out of, or goes into, Earth's shadow partway across.
+ */
+function visibleSpan(satrec: SatRec, observer: Observer, rise: number, set: number) {
+  const ok = (t: number) => sunElevation(observer, t) < -6 && isSunlit(satrec, t);
+  const step = Math.max(5_000, (set - rise) / 60);
+  let from: number | null = null;
+  let until: number | null = null;
+  let prevT = rise;
+  let prevOk = ok(rise);
+  if (prevOk) from = rise;
+  for (let t = Math.min(rise + step, set); ; t = Math.min(t + step, set)) {
+    const now = ok(t);
+    if (now && !prevOk) from ??= refineEdge(ok, prevT, t);
+    if (!now && prevOk) until = refineEdge(ok, prevT, t);
+    if (now) until = null;
+    prevT = t;
+    prevOk = now;
+    if (t >= set) break;
   }
-  return false;
+  if (prevOk) until = set;
+  return { visible: from !== null, visibleFrom: from, visibleUntil: from !== null ? until ?? set : null };
+}
+
+/** Time at which a boolean condition flips between lo and hi, to 1 s. */
+function refineEdge(f: (t: number) => boolean, lo: number, hi: number): number {
+  const loVal = f(lo);
+  while (hi - lo > 1000) {
+    const mid = (lo + hi) / 2;
+    if (f(mid) === loVal) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
 }
 
 const COMPASS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];

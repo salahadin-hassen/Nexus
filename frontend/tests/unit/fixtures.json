@@ -224,70 +224,90 @@
      "peak": 1797423659199,
      "peakElevation": 6.509716641880853,
      "peakAzimuth": 235.60541481175648,
-     "set": 1797423884472
+     "set": 1797423884472,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797459699562,
      "peak": 1797459865748,
      "peakElevation": 2.9309031888362806,
      "peakAzimuth": 124.41941080666611,
-     "set": 1797460031629
+     "set": 1797460031629,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797465330078,
      "peak": 1797465655049,
      "peakElevation": 64.9785733983174,
      "peakAzimuth": 306.4232407745474,
-     "set": 1797465978484
+     "set": 1797465978484,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797471395333,
      "peak": 1797471470692,
      "peakElevation": 0.5272606994219449,
      "peakAzimuth": 313.31926409546145,
-     "set": 1797471546307
+     "set": 1797471546307,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797501085849,
      "peak": 1797501373442,
      "peakElevation": 16.455356845351496,
      "peakAzimuth": 51.53303517478543,
-     "set": 1797501661054
+     "set": 1797501661054,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797506882883,
      "peak": 1797507166506,
      "peakElevation": 15.642758414308267,
      "peakAzimuth": 235.34512884126053,
-     "set": 1797507451351
+     "set": 1797507451351,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797548839313,
      "peak": 1797549161102,
      "peakElevation": 46.69062850074496,
      "peakAzimuth": 125.36934587473914,
-     "set": 1797549481470
+     "set": 1797549481470,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797554747054,
      "peak": 1797554964620,
      "peakElevation": 5.74940619887823,
      "peakAzimuth": 310.93262141661785,
-     "set": 1797555182228
+     "set": 1797555182228,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797584637402,
      "peak": 1797584872805,
      "peakElevation": 7.411716609498405,
      "peakAzimuth": 49.589070307669466,
-     "set": 1797585108208
+     "set": 1797585108208,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797590360561,
      "peak": 1797590673396,
      "peakElevation": 35.19497894743037,
      "peakAzimuth": 234.81291995644887,
-     "set": 1797590987471
+     "set": 1797590987471,
+     "visibleFrom": null,
+     "visibleUntil": null
     }
    ]
   },
@@ -304,70 +324,90 @@
      "peak": 1797477582992,
      "peakElevation": 1.164064193216902,
      "peakAzimuth": 133.61318544846478,
-     "set": 1797477691028
+     "set": 1797477691028,
+     "visibleFrom": 1797477629345,
+     "visibleUntil": 1797477690345
     },
     {
      "rise": 1797483045236,
      "peak": 1797483307067,
      "peakElevation": 10.835257487016998,
      "peakAzimuth": 152.50282700482975,
-     "set": 1797483568903
+     "set": 1797483568903,
+     "visibleFrom": 1797483205236,
+     "visibleUntil": 1797483568236
     },
     {
      "rise": 1797488762740,
      "peak": 1797489058528,
      "peakElevation": 19.14853545211878,
      "peakAzimuth": 172.18166361772563,
-     "set": 1797489353670
+     "set": 1797489353670,
+     "visibleFrom": 1797488781740,
+     "visibleUntil": 1797489352740
     },
     {
      "rise": 1797494526026,
      "peak": 1797494818352,
      "peakElevation": 17.830085295392735,
      "peakAzimuth": 192.19816038764267,
-     "set": 1797495109438
+     "set": 1797495109438,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797500319917,
      "peak": 1797500564796,
      "peakElevation": 8.585703687488063,
      "peakAzimuth": 211.81347637183177,
-     "set": 1797500808952
+     "set": 1797500808952,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797566584942,
      "peak": 1797566827127,
      "peakElevation": 8.265149625520076,
      "peakAzimuth": 147.53575116929488,
-     "set": 1797567069293
+     "set": 1797567069293,
+     "visibleFrom": 1797566843942,
+     "visibleUntil": 1797567068942
     },
     {
      "rise": 1797572281328,
      "peak": 1797572572944,
      "peakElevation": 17.596118449029444,
      "peakAzimuth": 167.07863048037365,
-     "set": 1797572864158
+     "set": 1797572864158,
+     "visibleFrom": 1797572419328,
+     "visibleUntil": 1797572863328
     },
     {
      "rise": 1797578036375,
      "peak": 1797578332559,
      "peakElevation": 19.316904056777616,
      "peakAzimuth": 187.1284589282647,
-     "set": 1797578627880
+     "set": 1797578627880,
+     "visibleFrom": 1797578036375,
+     "visibleUntil": 1797578317375
     },
     {
      "rise": 1797583820480,
      "peak": 1797584084438,
      "peakElevation": 11.174194918339625,
      "peakAzimuth": 206.86770959274236,
-     "set": 1797584347426
+     "set": 1797584347426,
+     "visibleFrom": null,
+     "visibleUntil": null
     },
     {
      "rise": 1797589689594,
      "peak": 1797589809349,
      "peakElevation": 1.4601371355854684,
      "peakAzimuth": 225.81263334723786,
-     "set": 1797589928916
+     "set": 1797589928916,
+     "visibleFrom": null,
+     "visibleUntil": null
     }
    ]
   }

@@ -79,10 +79,27 @@ for obs in OBSERVERS:
             cur["set"] = ms(t)
             passes.append(cur)
             cur = {}
-    out["passes"].append({"observer": obs, "passes": passes})
 
+    # When each pass can be seen: sunlit satellite, Sun 6° or more below the
+    # horizon. Sampled every second.
     eph = load("de421.bsp")
     earth, sun = eph["earth"], eph["sun"]
+    for p in passes:
+        n = (p["set"] - p["rise"]) // 1000
+        ts_pass = ts.from_datetimes(
+            [datetime.fromtimestamp(p["rise"] / 1000 + k, timezone.utc) for k in range(int(n) + 1)]
+        )
+        lit = iss.at(ts_pass).is_sunlit(eph)
+        sun_alt = (earth + topos).at(ts_pass).observe(sun).apparent().altaz()[0].degrees
+        ok = [bool(a and b) for a, b in zip(lit, sun_alt < -6)]
+        if any(ok):
+            first = ok.index(True)
+            last = len(ok) - 1 - ok[::-1].index(True)
+            p["visibleFrom"] = p["rise"] + first * 1000
+            p["visibleUntil"] = p["rise"] + last * 1000
+        else:
+            p["visibleFrom"] = p["visibleUntil"] = None
+    out["passes"].append({"observer": obs, "passes": passes})
     for h in (0, 3, 9, 15):
         t = ts.from_datetime(start + timedelta(hours=h))
         alt, _, _ = (earth + topos).at(t).observe(sun).apparent().altaz()

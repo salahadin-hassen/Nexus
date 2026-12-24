@@ -22,5 +22,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
-data/
+# Cached CelesTrak downloads (test fixtures elsewhere are tracked)
+/backend/data/
 .venv/
