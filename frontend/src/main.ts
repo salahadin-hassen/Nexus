@@ -1,11 +1,12 @@
 import "@fontsource-variable/atkinson-hyperlegible-next";
 import "./style.css";
 import { AlertScheduler, PassService, WatchList } from "./alerts";
-import { CatalogError, fetchCatalog } from "./api";
+import { CatalogError, fetchCatalog, fetchEarthOrientation, type EopResponse } from "./api";
 import { SimClock } from "./clock";
 import { fmtAgo, fmtInt } from "./format";
 import { GlobeScene } from "./globe/scene";
 import { loadObserver, saveObserver } from "./observer";
+import { orientationQuality, setEarthOrientation } from "./orbit/eop";
 import { Fleet } from "./orbit/fleet";
 import { Satellite } from "./orbit/satellite";
 import type { Catalog, Observer, OmmRecord } from "./types";
@@ -58,7 +59,11 @@ async function start(): Promise<void> {
     return;
   }
 
-  const catalog = await loadCatalog();
+  // Fetched alongside the catalog so the first positions and passes already use UT1.
+  let eop: EopResponse | null;
+  let catalog: Catalog;
+  [catalog, eop] = await Promise.all([loadCatalog(), fetchEarthOrientation()]);
+  setEarthOrientation(eop?.rows);
   const satellites: Satellite[] = [];
   for (const rec of catalog.satellites) {
     try {
@@ -83,7 +88,13 @@ async function start(): Promise<void> {
   const updateFreshness = () => {
     const age = Date.now() - Date.parse(catalog.generated_at);
     freshness.textContent = `${fmtInt(satellites.length)} satellites, updated ${fmtAgo(age)}`;
-    freshness.title = `Orbital elements from ${catalog.source}`;
+    const frame: Record<string, string> = {
+      measured: "measured Earth rotation and polar motion",
+      predicted: "predicted Earth rotation and polar motion",
+      held: "the last known Earth rotation (outside the forecast)",
+      none: "Earth rotation from UTC, without polar motion (data unavailable)",
+    };
+    freshness.title = `Orbital elements from ${catalog.source}. Positions use ${frame[orientationQuality(clock.now())]}${eop ? ` from ${eop.source}` : ""}.`;
   };
   updateFreshness();
   setInterval(updateFreshness, 60_000);
@@ -99,6 +110,9 @@ async function start(): Promise<void> {
       try {
         latest = new Map((await fetchCatalog()).satellites.map((r) => [r.NORAD_CAT_ID, r]));
         latestAt = Date.now();
+        // Measurements replace yesterday's predictions daily.
+        const fresh = await fetchEarthOrientation();
+        if (fresh) setEarthOrientation((eop = fresh).rows);
       } catch {
         // Offline: the older elements still predict passes, a little less exactly.
       }

@@ -7,6 +7,7 @@ import { EARTH_RADIUS_KM, geodeticToScene, gmstAt, temeToScene } from "../orbit/
 import type { Satellite } from "../orbit/satellite";
 import type { Observer } from "../types";
 import { createEarth, type Earth } from "./earth";
+import { Trail } from "./trail";
 
 const ACCENT = new THREE.Color("#f2b640");
 const PICK_RADIUS_PX = 12;
@@ -120,6 +121,7 @@ export class GlobeScene {
   private trackFuture = line(241, "#ffffff", 0.85);
   private trackPast = line(121, "#ffffff", 0.22);
   private footprint = line(129, "#f2b640", 0.65);
+  private trail = new Trail();
   private selected: number | null = null;
   private trackComputedAt = -Infinity;
   private follow = false;
@@ -190,7 +192,7 @@ export class GlobeScene {
     this.points.renderOrder = 2;
     this.scene.add(this.points);
 
-    this.scene.add(this.orbit, this.trackPast, this.trackFuture, this.footprint, this.selectedMarker, this.observerMarker);
+    this.scene.add(this.orbit, this.trackPast, this.trackFuture, this.footprint, this.trail.mesh, this.selectedMarker, this.observerMarker);
     this.selectedMarker.visible = false;
     this.observerMarker.visible = false;
     for (const m of [this.selectedMarker, this.observerMarker]) {
@@ -206,6 +208,7 @@ export class GlobeScene {
     const { clientWidth: w, clientHeight: h } = this.container;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
+    this.trail.setViewportHeight(h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
@@ -255,8 +258,10 @@ export class GlobeScene {
     const on = index !== null;
     this.selectedMarker.visible = on;
     for (const l of [this.orbit, this.trackFuture, this.trackPast, this.footprint]) l.visible = on;
+    this.trail.mesh.visible = on;
     if (on) {
       const color = new THREE.Color(categoryColor(this.satellites[index].omm.CATEGORY));
+      this.trail.setColor(color);
       (this.orbit.material as THREE.LineBasicMaterial).color = color;
       (this.trackFuture.material as THREE.LineBasicMaterial).color = color;
       (this.trackPast.material as THREE.LineBasicMaterial).color = color;
@@ -307,6 +312,7 @@ export class GlobeScene {
       return;
     }
     this.selectedMarker.visible = true;
+    this.trail.update(sat, ms, this.camera);
     temeToScene(state.eci.x, state.eci.y, state.eci.z, gmst, this.tmp, 0);
     const p = new THREE.Vector3(this.tmp[0], this.tmp[1], this.tmp[2]);
     this.selectedMarker.position.copy(p);
@@ -440,6 +446,7 @@ export class GlobeScene {
 
   dispose(): void {
     this.resizeObserver.disconnect();
+    this.trail.dispose();
     this.renderer.dispose();
   }
 }

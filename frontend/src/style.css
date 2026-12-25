@@ -1,9 +1,10 @@
 /*
  * Nexus. Direction: a printed sky atlas and an aircraft instrument panel,
  * not a sci-fi HUD. Flat ink surfaces, hairline rules, sentence-case labels,
- * tabular figures. No glows, gradients or pulsing. Colour appears only where
- * it means something: satellite categories, and amber for "this one" (the
- * selection and your location).
+ * tabular figures. No glows, gradients or pulsing, with one exception: the
+ * selected satellite's trail glows, because it shows motion. Colour appears
+ * only where it means something: satellite categories, and amber for "this
+ * one" (the selection and your location).
  */
 
 :root {
@@ -674,6 +675,84 @@ dt {
 
 .note.warn {
   color: var(--warn);
+}
+
+.about {
+  border-bottom: 1px solid var(--rule);
+}
+
+.about[aria-busy="true"] .note {
+  padding-block: 0.6rem;
+}
+
+.about-photo {
+  margin: 0;
+}
+
+.about-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 13rem;
+  object-fit: cover;
+  background: var(--ink-raised);
+}
+
+.about-photo figcaption,
+.about-source,
+.about-more {
+  font-size: var(--step--1);
+  color: var(--faint);
+}
+
+.about-photo figcaption {
+  padding: 0.35rem 1.1rem 0;
+}
+
+.about a {
+  color: var(--muted);
+  text-underline-offset: 0.15em;
+}
+
+.about a:hover {
+  color: var(--text);
+}
+
+.about-desc {
+  padding: 0.8rem 1.1rem 0;
+  font-weight: 600;
+}
+
+.about-summary {
+  padding: 0.4rem 1.1rem 0;
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.about-summary > p:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+}
+
+.about-more {
+  margin-top: 0.35rem;
+}
+
+.about .about-facts {
+  border-bottom: 0;
+  padding-bottom: 0.4rem;
+}
+
+.about-facts .wide {
+  grid-column: 1 / -1;
+}
+
+.about-source {
+  padding: 0 1.1rem 0.8rem;
 }
 
 .passes-section {

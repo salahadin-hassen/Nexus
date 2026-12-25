@@ -1,14 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import fixtures from "./fixtures.json";
 import { Satellite, orbitFacts } from "../../src/orbit/satellite";
-import { compass, predictPasses, sunElevation } from "../../src/orbit/passes";
+import { compass, lookAngle, predictPasses, sunElevation } from "../../src/orbit/passes";
 import { geodeticToScene, gmstAt, MU_KM3_S2, temeToScene, EARTH_RADIUS_KM } from "../../src/orbit/frames";
+import { setEarthOrientation, type EopRow } from "../../src/orbit/eop";
 import type { OmmRecord } from "../../src/types";
 
-// Skyfield uses UT1 for Earth's rotation; we use UTC (|UT1−UTC| < 0.9 s), which
-// shifts longitude by up to ~0.004°: hence the tolerances below.
+// Both sides use measured Earth orientation: Skyfield from the IERS
+// finals2000A file, Nexus from CelesTrak's copy of the same series.
+beforeAll(() => setEarthOrientation(fixtures.eop as EopRow[]));
+afterAll(() => setEarthOrientation(null));
+
 function angleDiff(a: number, b: number): number {
   return Math.abs(((a - b + 540) % 360) - 180);
+}
+
+function itrfError(s: { ecf: { x: number; y: number; z: number } }, ref: { itrfKm: number[] }): number {
+  const [x, y, z] = ref.itrfKm;
+  return Math.hypot(s.ecf.x - x, s.ecf.y - y, s.ecf.z - z);
 }
 
 describe("position against Skyfield", () => {
@@ -18,12 +27,29 @@ describe("position against Skyfield", () => {
       it(`${omm.OBJECT_NAME} at +${(ref.ms - positions[0].ms) / 3.6e6} h`, () => {
         const s = sat.stateAt(ref.ms)!;
         expect(s).not.toBeNull();
-        expect(Math.abs(s.latitude - ref.latitude)).toBeLessThan(0.01);
-        expect(angleDiff(s.longitude, ref.longitude)).toBeLessThan(0.01);
-        expect(Math.abs(s.altitudeKm - ref.altitudeKm)).toBeLessThan(0.5);
+        // Earth-fixed position within a metre: UT1 alone is worth ~50 m here, polar motion ~10 m.
+        expect(itrfError(s, ref)).toBeLessThan(0.001);
+        expect(Math.abs(s.latitude - ref.latitude)).toBeLessThan(1e-5);
+        expect(angleDiff(s.longitude, ref.longitude)).toBeLessThan(1e-5);
+        expect(Math.abs(s.altitudeKm - ref.altitudeKm)).toBeLessThan(0.001);
       });
     }
   }
+
+  it("without Earth orientation data, falls back to UTC and a fixed pole (hundreds of metres)", () => {
+    setEarthOrientation(null);
+    try {
+      let worst = 0;
+      for (const { omm, positions } of fixtures.satellites) {
+        const sat = new Satellite(omm as OmmRecord);
+        for (const ref of positions) worst = Math.max(worst, itrfError(sat.stateAt(ref.ms)!, ref));
+      }
+      expect(worst).toBeGreaterThan(0.01);
+      expect(worst).toBeLessThan(0.5);
+    } finally {
+      setEarthOrientation(fixtures.eop as EopRow[]);
+    }
+  });
 });
 
 describe("pass prediction against Skyfield", () => {
@@ -45,22 +71,39 @@ describe("pass prediction against Skyfield", () => {
       expect(ours.length).toBe(refPasses.length);
       ours.forEach((p, i) => {
         const ref = refPasses[i];
-        expect(Math.abs(p.rise - ref.rise)).toBeLessThan(3000);
-        expect(Math.abs(p.set - ref.set)).toBeLessThan(3000);
-        expect(Math.abs(p.peak - ref.peak)).toBeLessThan(5000);
-        expect(Math.abs(p.peakElevation - ref.peakElevation)).toBeLessThan(0.1);
+        // Skyfield's find_events places events to 0.5 s (ours to 0.1 s), so
+        // times are checked to that; the look angles below check the geometry.
+        expect(Math.abs(p.rise - ref.rise)).toBeLessThan(600);
+        expect(Math.abs(p.set - ref.set)).toBeLessThan(600);
+        expect(Math.abs(p.peak - ref.peak)).toBeLessThan(1000);
+        expect(Math.abs(p.peakElevation - ref.peakElevation)).toBeLessThan(0.001);
         expect(angleDiff(p.peakAzimuth, ref.peakAzimuth)).toBeLessThan(0.5);
         // When it can be seen: our shadow edge is the middle of the penumbra,
-        // Skyfield's a point Sun, which differ by a few seconds for the ISS.
+        // Skyfield's a point Sun, which differ by about a second for the ISS.
         expect(p.visible).toBe(ref.visibleFrom !== null);
         if (ref.visibleFrom !== null) {
-          expect(Math.abs(p.visibleFrom! - ref.visibleFrom)).toBeLessThan(8000);
-          expect(Math.abs(p.visibleUntil! - ref.visibleUntil!)).toBeLessThan(8000);
+          expect(Math.abs(p.visibleFrom! - ref.visibleFrom)).toBeLessThan(3000);
+          expect(Math.abs(p.visibleUntil! - ref.visibleUntil!)).toBeLessThan(3000);
           const inWindow = p.peak >= p.visibleFrom! && p.peak <= p.visibleUntil!;
           if (inWindow) expect(p.visiblePeakElevation).toBeCloseTo(p.peakElevation, 6);
           else expect(p.visiblePeakElevation!).toBeLessThan(p.peakElevation);
         }
       });
+    });
+  }
+
+  for (const { observer, looks } of fixtures.passes) {
+    it(`ISS look angles over ${observer.name} at the same instants`, () => {
+      const iss = fixtures.satellites.find((s) => s.omm.NORAD_CAT_ID === 25544)!;
+      const sat = new Satellite(iss.omm as OmmRecord);
+      for (const ref of looks) {
+        const la = lookAngle(sat.satrec, observer, ref.ms)!;
+        // 1e-4° is ~3 m across at 1,700 km, the sort of range these samples are at.
+        expect(Math.abs(la.trueElevation - ref.trueElevation)).toBeLessThan(1e-4);
+        expect(Math.abs(la.elevation - ref.elevation)).toBeLessThan(1e-4); // refracted
+        expect(angleDiff(la.azimuth, ref.azimuth) * Math.cos((ref.elevation * Math.PI) / 180)).toBeLessThan(1e-4);
+        expect(Math.abs(la.rangeKm - ref.rangeKm)).toBeLessThan(0.005);
+      }
     });
   }
 
@@ -104,6 +147,18 @@ describe("orbit facts", () => {
       expect(alt).toBeGreaterThanOrEqual(range.min - 0.5);
       expect(alt).toBeLessThanOrEqual(range.max + 0.5);
     }
+  });
+
+  it("estimates position and timing error from the measured drift rate", () => {
+    const omm = fixtures.satellites[0].omm as OmmRecord;
+    const plain = new Satellite(omm);
+    expect(plain.uncertaintyKm(plain.epochMs)).toBeNull();
+    const sat = new Satellite({ ...omm, ERROR_KM_PER_DAY: 2 });
+    expect(sat.uncertaintyKm(sat.epochMs)).toBe(1);
+    expect(sat.uncertaintyKm(sat.epochMs + 3 * 86_400_000)).toBeCloseTo(7, 9);
+    expect(sat.uncertaintyKm(sat.epochMs - 86_400_000)).toBeCloseTo(3, 9); // either side of the epoch
+    // ISS: ~7.66 km/s, so 7 km is about 0.9 s.
+    expect(sat.timingUncertaintyS(sat.epochMs + 3 * 86_400_000)).toBeCloseTo(7 / 7.66, 1);
   });
 
   it("classifies regimes", () => {

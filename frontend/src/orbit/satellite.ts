@@ -1,6 +1,6 @@
-import { eciToEcf, eciToGeodetic, json2satrec, propagate, type SatRec } from "satellite.js";
+import { eciToGeodetic, json2satrec, propagate, type SatRec } from "satellite.js";
 import type { OmmRecord } from "../types";
-import { EARTH_RADIUS_KM, gmstAt, MU_KM3_S2 } from "./frames";
+import { EARTH_RADIUS_KM, MU_KM3_S2, temeToItrf } from "./frames";
 
 const DEG = 180 / Math.PI;
 
@@ -10,6 +10,8 @@ export interface OrbitFacts {
   eccentricity: number;
   apogeeKm: number; // altitude above the equatorial radius
   perigeeKm: number;
+  /** Circular-orbit speed at the semi-major axis, km/s. */
+  meanSpeedKmS: number;
   regime: "LEO" | "MEO" | "GEO" | "HEO";
 }
 
@@ -47,8 +49,9 @@ export class Satellite {
   stateAt(ms: number): LiveState | null {
     const pv = propagate(this.satrec, new Date(ms));
     if (!pv || typeof pv.position !== "object") return null;
-    const gmst = gmstAt(ms);
-    const geo = eciToGeodetic(pv.position, gmst);
+    const ecf = temeToItrf(pv.position, ms);
+    // eciToGeodetic with a zero sidereal angle reads an Earth-fixed vector (WGS-84).
+    const geo = eciToGeodetic(ecf, 0);
     const v = pv.velocity;
     return {
       latitude: geo.latitude * DEG,
@@ -56,7 +59,7 @@ export class Satellite {
       altitudeKm: geo.height,
       speedKmS: Math.hypot(v.x, v.y, v.z),
       eci: pv.position,
-      ecf: eciToEcf(pv.position, gmst),
+      ecf,
     };
   }
 
@@ -81,7 +84,27 @@ export class Satellite {
   elementAgeDays(ms: number): number {
     return (ms - this.epochMs) / 86_400_000;
   }
+
+  /**
+   * Likely position error (km) at `ms`: about 1 km at the epoch for SGP4
+   * elements, growing at this satellite's measured rate. Null when the rate
+   * hasn't been measured yet.
+   */
+  uncertaintyKm(ms: number): number | null {
+    const rate = this.omm.ERROR_KM_PER_DAY;
+    if (rate === undefined || !Number.isFinite(rate)) return null;
+    return EPOCH_ERROR_KM + rate * Math.abs(this.elementAgeDays(ms));
+  }
+
+  /** The same error as a timing error (s): it lies mostly along the track. */
+  timingUncertaintyS(ms: number): number | null {
+    const km = this.uncertaintyKm(ms);
+    return km === null ? null : km / this.facts.meanSpeedKmS;
+  }
 }
+
+/** Typical SGP4 position error at the element epoch (Kelso, "Validation of SGP4", 2007). */
+const EPOCH_ERROR_KM = 1;
 
 export function orbitFacts(omm: Pick<OmmRecord, "MEAN_MOTION" | "ECCENTRICITY" | "INCLINATION">): OrbitFacts {
   const n = (omm.MEAN_MOTION * 2 * Math.PI) / 86400; // rad/s
@@ -95,5 +118,6 @@ export function orbitFacts(omm: Pick<OmmRecord, "MEAN_MOTION" | "ECCENTRICITY" |
   else if (periodMin < 225) regime = "LEO";
   else if (Math.abs(periodMin - 1436) < 30 && e < 0.05) regime = "GEO";
   else regime = "MEO";
-  return { periodMin, inclinationDeg: omm.INCLINATION, eccentricity: e, apogeeKm, perigeeKm, regime };
+  const meanSpeedKmS = Math.sqrt(MU_KM3_S2 / a);
+  return { periodMin, inclinationDeg: omm.INCLINATION, eccentricity: e, apogeeKm, perigeeKm, meanSpeedKmS, regime };
 }

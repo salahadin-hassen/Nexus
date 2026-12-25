@@ -17,6 +17,7 @@ async function open(page: Page, path = "/") {
 test("loads the catalog and draws the globe", async ({ page }) => {
   const errors = await open(page);
   await expect(page.locator("#freshness")).toContainText(/\d+ satellites, updated/);
+  await expect(page.locator("#freshness")).toHaveAttribute("title", /measured Earth rotation and polar motion from IERS/);
   await expect(page.locator("#globe canvas")).toBeVisible();
   await expect(page.locator(".chip")).toHaveCount(4); // stations, navigation, geo, bright in the fixture
   await expect(page.locator("#list-summary")).toHaveText(/^\d+ satellites$/);
@@ -35,7 +36,7 @@ test("search finds the ISS first and shows live state and passes", async ({ page
   await expect(detail).toContainText("NORAD 25544");
   await expect(page).toHaveURL(/#25544$/);
 
-  const altitude = Number((await detail.locator("dd").first().textContent())!.replace(/[^\d.]/g, ""));
+  const altitude = Number((await detail.locator(".readouts dd").first().textContent())!.replace(/[^\d.]/g, ""));
   expect(altitude).toBeGreaterThan(380);
   expect(altitude).toBeLessThan(450);
   await expect(detail).toContainText("Low Earth orbit");
@@ -47,6 +48,27 @@ test("search finds the ISS first and shows live state and passes", async ({ page
   await page.keyboard.press("Escape"); // closes the card
   await expect(detail).toBeHidden();
   await expect(page).not.toHaveURL(/#/);
+});
+
+test("the card shows a credited photo, a description and catalog facts", async ({ page }) => {
+  const errors = await open(page, "/#25544");
+  const about = page.locator("#detail .about");
+  const photo = about.locator("img");
+  await expect(photo).toBeVisible();
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(100);
+  await expect(about.locator("figcaption")).toContainText("Public domain");
+  await expect(about.getByRole("link", { name: "Wikimedia Commons" })).toHaveAttribute("href", /commons\.wikimedia\.org/);
+  await expect(about).toContainText("Modular space station in low Earth orbit");
+  await expect(about.getByRole("link", { name: "Read more on Wikipedia" })).toHaveAttribute("target", "_blank");
+  await expect(about.locator(".about-facts")).toContainText("International Space Station");
+  await expect(about.locator(".about-facts")).toContainText("Tyuratam");
+  expect(errors).toEqual([]);
+});
+
+test("a satellite with nothing on file shows no about section", async ({ page }) => {
+  await open(page, "/#19548"); // TDRS 3: no cached info, and the e2e server never fetches
+  await expect(page.locator("#detail h2")).toHaveText("TDRS 3");
+  await expect(page.locator("#detail .about")).toHaveCount(0);
 });
 
 test("a deep link opens that satellite", async ({ page }) => {

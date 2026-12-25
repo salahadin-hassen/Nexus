@@ -1,19 +1,27 @@
 /**
  * Pass prediction: when a satellite is above an observer's horizon.
  *
+ * Elevations are apparent (refracted, see refraction.ts): a pass rises when
+ * the satellite can first be seen at the horizon, about 0.5° below the
+ * geometric horizon. Sun elevation stays geometric, as twilight is defined.
+ *
  * Elevation is sampled on a coarse grid, horizon crossings are refined by
- * bisection to 0.5 s, and the highest point by golden-section search to 1 s.
+ * bisection and the highest point by golden-section search, both to 0.1 s.
  */
 import { ecfToLookAngles, eciToEcf, propagate, shadowFraction, sunPos, jday, type SatRec } from "satellite.js";
 import type { Observer } from "../types";
-import { gmstAt } from "./frames";
+import { gmstAt, temeToItrf } from "./frames";
+import { apparentAltitude } from "./refraction";
 
 const DEG = 180 / Math.PI;
 const AU_KM = 149_597_870.7;
 
 export interface LookAngle {
   azimuth: number; // degrees, clockwise from north
-  elevation: number; // degrees
+  /** Apparent elevation, degrees: where it is seen, raised by refraction. */
+  elevation: number;
+  /** Geometric elevation, degrees, without refraction. */
+  trueElevation: number;
   rangeKm: number;
 }
 
@@ -51,9 +59,14 @@ function observerRad(o: Observer) {
 export function lookAngle(satrec: SatRec, observer: Observer, ms: number): LookAngle | null {
   const pv = propagate(satrec, new Date(ms));
   if (!pv || typeof pv.position !== "object") return null;
-  const ecf = eciToEcf(pv.position, gmstAt(ms));
-  const la = ecfToLookAngles(observerRad(observer), ecf);
-  return { azimuth: la.azimuth * DEG, elevation: la.elevation * DEG, rangeKm: la.rangeSat };
+  const la = ecfToLookAngles(observerRad(observer), temeToItrf(pv.position, ms));
+  const trueElevation = la.elevation * DEG;
+  return {
+    azimuth: la.azimuth * DEG,
+    elevation: apparentAltitude(trueElevation, observer.height),
+    trueElevation,
+    rangeKm: la.rangeSat,
+  };
 }
 
 function elevation(satrec: SatRec, observer: Observer, ms: number): number {
@@ -75,7 +88,7 @@ export function isSunlit(satrec: SatRec, ms: number): boolean {
 function bisect(f: (t: number) => number, lo: number, hi: number): number {
   // f(lo) and f(hi) have opposite signs.
   const loSign = f(lo) > 0;
-  while (hi - lo > 500) {
+  while (hi - lo > 100) {
     const mid = (lo + hi) / 2;
     if (f(mid) > 0 === loSign) lo = mid;
     else hi = mid;
@@ -91,7 +104,7 @@ function goldenMax(f: (t: number) => number, lo: number, hi: number): number {
   let d = a + g * (b - a);
   let fc = f(c);
   let fd = f(d);
-  while (b - a > 1000) {
+  while (b - a > 100) {
     if (fc > fd) {
       b = d;
       d = c;

@@ -57,6 +57,7 @@ class Settings:
     static_dir: Path = field(default_factory=_default_static_dir)
     refresh_hours: float = 6.0
     celestrak_url: str = "https://celestrak.org/NORAD/elements/gp.php"
+    eop_url: str = "https://celestrak.org/SpaceData/EOP-All.csv"
     user_agent: str = "nexus-satellite-tracker/3.0"
     fetch_on_startup: bool = True
 
@@ -68,5 +69,9 @@ class Settings:
             static_dir=Path(os.getenv("NEXUS_STATIC_DIR", base.static_dir)),
             refresh_hours=max(MIN_REFRESH_HOURS, float(os.getenv("NEXUS_REFRESH_HOURS", base.refresh_hours))),
             celestrak_url=os.getenv("NEXUS_CELESTRAK_URL", base.celestrak_url),
+            eop_url=os.getenv("NEXUS_EOP_URL", base.eop_url),
+            # Wikimedia asks API clients to identify themselves with a way to
+            # reach the operator, e.g. "nexus/3.0 (https://example.org; ops@example.org)".
+            user_agent=os.getenv("NEXUS_USER_AGENT", base.user_agent),
             fetch_on_startup=os.getenv("NEXUS_FETCH_ON_STARTUP", "1") != "0",
         )

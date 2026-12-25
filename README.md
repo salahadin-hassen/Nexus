@@ -38,21 +38,49 @@ which ones you can see with your own eyes tonight.
 
 ## Accuracy
 
+Nexus turns SGP4 positions into points on the ground the way professional
+tools do (Vallado et al., *Revisiting Spacetrack Report #3*, 2006):
+
+- **Earth orientation.** Earth's rotation is taken at UT1, not UTC, and
+  corrected for polar motion, both from the IERS daily series (via
+  CelesTrak, refreshed twice a day, with predictions six months ahead).
+  Ignoring them, as most trackers do, moves a satellite by 30–50 m for the
+  ISS and over 300 m for a geostationary one. Without the data, the app
+  falls back to that approximation and says so in the catalog tooltip.
+- **Refraction.** The air lifts what you see near the horizon by about half
+  a degree, so elevations are apparent ones and a pass rises when it can
+  first be seen, several seconds before the geometric rise. A standard
+  atmosphere (10 °C, 1010 mbar at sea level, thinner with height) is used;
+  real refraction near the horizon varies with the weather.
+- **Element age.** SGP4 is only as good as its elements, and their error
+  grows with time from the epoch. The server measures, for each satellite,
+  how far its previous element set had drifted from the next one, and the
+  satellite card shows the resulting error estimate (about 1 km at the
+  epoch, plus the measured rate × age) and pass times ± seconds. Estimates
+  appear once the server has seen a few element sets for a satellite.
+
 Unit tests compare the app against [Skyfield](https://rhodesmill.org/skyfield/),
-an independent astronomy library, for four satellites in low, medium and
-geostationary orbit and ISS passes over two cities. The largest differences:
+an independent astronomy library, with the IERS finals2000A Earth
+orientation, for four satellites in low, medium and geostationary orbit and
+ISS passes over Addis Ababa and Oslo. The largest differences:
 
 | Quantity | Largest difference from Skyfield |
 | --- | --- |
-| Latitude | 0.000001° |
-| Longitude | 0.0004° (≈40 m; Skyfield uses UT1, Nexus uses UTC) |
-| Altitude | under 1 m |
-| Pass rise and set times | 0.3 s |
-| Peak elevation | 0.004° |
-| Sun elevation | 0.002° |
+| Earth-fixed position | 0.2 m |
+| Latitude, longitude | 0.0000014° |
+| Altitude | under 1 mm |
+| Elevation (true and refracted), at the same instant | 0.000004° |
+| Azimuth, at the same instant | 0.00002° |
+| Range | 0.2 m |
+| Pass rise and set times | 0.22 s (Skyfield's own event search is to 0.5 s) |
+| Peak elevation | 0.00005° |
+| Start and end of visibility | 1.2 s (Earth's shadow edge: penumbra middle vs a point Sun) |
+| Sun elevation | 0.0025° (satellite.js's low-precision solar ephemeris) |
 
-SGP4 is only as good as its elements. Element sets are usually hours old, and
-the satellite card warns when one is more than a week from its epoch.
+The 0.2 m left over is the difference between CelesTrak's and the IERS's
+copies of the Earth orientation series. These are agreements between two
+programs given the same elements; the elements themselves are good to about
+a kilometre at their epoch, as above.
 
 ## How it works
 
@@ -101,13 +129,14 @@ cd frontend && npm run build && npx playwright test   # the app in a browser
 ```
 
 `frontend/tests/reference/make_fixtures.py` regenerates the Skyfield reference
-values.
+values; its docstring lists the IERS and CelesTrak files it reads.
 
 ## Deploy
 
 The `Dockerfile` builds a single image that serves the app and the API on
 `$PORT`. `railway.toml` deploys it to Railway with a health check on
-`/api/health`. Mount a volume at `/data` to keep the element cache across
+`/api/health`. Mount a volume at `/data` to keep the element cache, the
+Earth orientation table and the drift history (which takes days to build) across
 deploys.
 
 | Variable | Default | Meaning |
@@ -115,6 +144,7 @@ deploys.
 | `NEXUS_REFRESH_HOURS` | `6` | How often to re-download each group (minimum 2) |
 | `NEXUS_DATA_DIR` | `/data` in Docker | Where element sets are cached |
 | `NEXUS_FETCH_ON_STARTUP` | `1` | Set to `0` to serve only the cache |
+| `NEXUS_EOP_URL` | CelesTrak `EOP-All.csv` | Earth orientation source (same CSV columns) |
 
 ## History
 

@@ -21,6 +21,7 @@ from typing import Any
 import httpx
 
 from .config import BRIGHT_GROUP, CATEGORIES, MIN_REFRESH_HOURS, Settings
+from .drift import DriftHistory
 
 log = logging.getLogger("nexus.catalog")
 
@@ -93,6 +94,7 @@ class Snapshot:
     count: int
     counts: dict[str, int]
     built_at: datetime
+    norads: frozenset[int] = frozenset()
 
 
 class Catalog:
@@ -103,6 +105,7 @@ class Catalog:
         self.errors: dict[str, str] = {}
         self.retry_at: dict[str, datetime] = {}
         self.snapshot: Snapshot | None = None
+        self.drift = DriftHistory(settings.data_dir)
         self._lock = asyncio.Lock()
 
     # ── disk cache ────────────────────────────────────────────────────────
@@ -110,6 +113,7 @@ class Catalog:
         return self.settings.data_dir / f"{group}.json"
 
     def load_cache(self) -> None:
+        self.drift.load()
         for category in CATEGORIES:
             for group in category.groups:
                 path = self._path(group)
@@ -171,6 +175,11 @@ class Catalog:
             return False
         data = GroupData(group, utcnow(), records)
         self.groups[group] = data
+        try:
+            self.drift.observe(records)
+            self.drift.save()
+        except Exception:  # the catalog matters more than the error estimate
+            log.exception("%s: drift history not updated", group)
         self.errors.pop(group, None)
         self.retry_at.pop(group, None)
         self._save(data)
@@ -215,6 +224,10 @@ class Catalog:
         bright_ids = {r["NORAD_CAT_ID"] for r in bright_group.records} if bright_group else set()
         for norad, rec in merged.items():
             rec["BRIGHT"] = norad in bright_ids
+            rate = self.drift.rate_km_per_day(norad)
+            if rate is not None:
+                # Measured from this satellite's own successive element sets (see drift.py).
+                rec["ERROR_KM_PER_DAY"] = round(rate, 3)
         counts: dict[str, int] = {}
         for rec in merged.values():
             counts[rec["CATEGORY"]] = counts.get(rec["CATEGORY"], 0) + 1
@@ -238,6 +251,7 @@ class Catalog:
             count=len(merged),
             counts=counts,
             built_at=built,
+            norads=frozenset(merged),
         )
 
     def group_status(self) -> list[dict[str, Any]]:

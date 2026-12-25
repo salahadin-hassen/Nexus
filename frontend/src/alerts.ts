@@ -6,6 +6,7 @@
  * a tab (a background tab is fine). The calendar export covers the rest.
  */
 import { compass } from "./orbit/passes";
+import { earthOrientationTable } from "./orbit/eop";
 import type { PassReply, PassRequest, SatellitePass } from "./orbit/passes.worker";
 import type { Observer, OmmRecord } from "./types";
 
@@ -31,7 +32,7 @@ export class PassService {
   /** Passes that get above `minPeak` while they can be seen with the eye, in time order. */
   async visible(records: OmmRecord[], observer: Observer, startMs: number, hours: number, minPeak = 15): Promise<SatellitePass[]> {
     const id = ++this.nextId;
-    const req: PassRequest = { id, records, observer, startMs, hours, minPeak };
+    const req: PassRequest = { id, records, observer, startMs, hours, minPeak, eop: earthOrientationTable() };
     const all = await new Promise<SatellitePass[]>((resolve) => {
       this.pending.set(id, resolve);
       this.worker.postMessage(req);

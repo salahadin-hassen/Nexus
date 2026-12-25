@@ -4,6 +4,8 @@ import { compass, isSunlit, lookAngle, predictPasses, type PassForecast } from "
 import type { Satellite } from "../orbit/satellite";
 import type { Observer } from "../types";
 import { byId, h } from "./dom";
+import { fetchSatInfo } from "../api";
+import { aboutLoading, aboutSection } from "./about";
 import { locationEditor } from "./location";
 
 const REGIME_LABEL = {
@@ -102,6 +104,13 @@ export class Detail {
     this.passTitle = h("h3", {}, `Passes over ${this.observer.name}`);
     this.passList = h("div", { class: "passes", "aria-live": "polite" });
     this.ageNote = h("p", { class: "note" });
+    const about = aboutLoading();
+    void fetchSatInfo(sat.norad).then((info) => {
+      if (this.sat !== sat) return; // another satellite was picked meanwhile
+      const filled = info ? aboutSection(info, sat.name) : null;
+      if (filled) about.replaceWith(filled);
+      else about.remove();
+    });
 
     this.root.replaceChildren(
       h(
@@ -123,6 +132,7 @@ export class Detail {
           h("button", { type: "button", class: "button quiet", onclick: () => this.cb.onClose() }, "Close"),
         ),
       ),
+      about,
       h(
         "dl",
         { class: "readouts" },
@@ -175,11 +185,16 @@ export class Detail {
     }
 
     const age = sat.elementAgeDays(now);
-    this.ageNote.classList.toggle("warn", Math.abs(age) > 7);
+    const err = sat.uncertaintyKm(now);
+    const errText =
+      err === null
+        ? ""
+        : ` Position good to about ±${err < 10 ? fmt1(err) : fmtInt(err)} km now; this satellite's predictions drift about ${fmt1(sat.omm.ERROR_KM_PER_DAY!)} km a day.`;
+    this.ageNote.classList.toggle("warn", Math.abs(age) > 7 || (err !== null && err > 10));
     this.ageNote.textContent =
-      Math.abs(age) > 7
+      Math.abs(age) > 7 && err === null
         ? `These elements are ${fmtInt(Math.abs(age))} days from their epoch, so positions may be off by tens of kilometres.`
-        : `Orbital elements measured ${fmtAgo(Math.max(0, now - sat.epochMs))}${age < 0 ? " (shown time is before the measurement)" : ""}.`;
+        : `Orbital elements measured ${fmtAgo(Math.max(0, now - sat.epochMs))}${age < 0 ? " (shown time is before the measurement)" : ""}.${errText}`;
 
     if (!this.forecast || now < this.forecastAt || now > this.forecastValidUntil) this.computePasses(now);
     this.renderPasses(now);
@@ -223,6 +238,7 @@ export class Detail {
       ...f.passes.map((p) => {
         const up = now >= p.rise && now <= p.set;
         const when = up ? `Up now, sets ${fmtIn(p.set - now)}` : now < p.rise ? fmtIn(p.rise - now) : "Just set";
+        const slack = sat.timingUncertaintyS(p.peak);
         return h(
           "article",
           { class: `pass${up ? " now" : ""}` },
@@ -231,6 +247,9 @@ export class Detail {
             { class: "pass-when" },
             h("strong", {}, `${day.format(p.rise)}, ${time.format(p.rise)}–${time.format(p.set)}`),
             h("span", { class: "muted" }, when),
+            slack !== null && slack >= 1
+              ? h("span", { class: "muted", title: "From how fast this satellite's predictions have drifted before" }, `times ±${fmtInt(slack)} s`)
+              : null,
           ),
           h(
             "div",
